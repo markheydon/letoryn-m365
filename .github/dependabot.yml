@@ -14,7 +14,16 @@ updates:
     labels:
       - type/chore
     ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "Microsoft.EntityFrameworkCore.*"
+        update-types:
+          - version-update:semver-major
       - dependency-name: "Microsoft.Extensions.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "Npgsql.*"
         update-types:
           - version-update:semver-major
       # Microsoft.OpenApi 3.x is not compatible with ASP.NET Core 10; stay on 2.x until a future ASP.NET release.
@@ -25,11 +34,32 @@ updates:
         update-types:
           - version-update:semver-major
     groups:
+      # Central Microsoft.OpenApi pin must move with Microsoft.AspNetCore.OpenApi (avoids NU1109).
+      aspnet-openapi:
+        patterns:
+          - Microsoft.AspNetCore.OpenApi
+          - Microsoft.AspNetCore.Mvc.Testing
+          - Microsoft.OpenApi
+        update-types:
+          - minor
+          - patch
+      aspnetcore:
+        patterns:
+          - Microsoft.AspNetCore.*
+        update-types:
+          - minor
+          - patch
       entity-framework:
         patterns:
           - Microsoft.EntityFrameworkCore.*
           - Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore
           - Npgsql.EntityFrameworkCore.*
+        update-types:
+          - minor
+          - patch
+      npgsql:
+        patterns:
+          - Npgsql.*
         update-types:
           - minor
           - patch
@@ -62,6 +92,8 @@ updates:
         patterns:
           - coverlet.*
           - Microsoft.NET.Test.Sdk
+          - Microsoft.Playwright
+          - NSubstitute
           - xunit.*
         update-types:
           - minor
@@ -69,15 +101,6 @@ updates:
       identity:
         patterns:
           - Microsoft.Identity.Web*
-        update-types:
-          - minor
-          - patch
-      # Central Microsoft.OpenApi pin must move with Microsoft.AspNetCore.OpenApi (avoids NU1109).
-      aspnet-openapi:
-        patterns:
-          - Microsoft.AspNetCore.OpenApi
-          - Microsoft.AspNetCore.Mvc.Testing
-          - Microsoft.OpenApi
         update-types:
           - minor
           - patch
@@ -108,3 +131,16 @@ updates:
           - major
           - minor
           - patch
+
+  - package-ecosystem: devcontainers
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Europe/London
+    open-pull-requests-limit: 5
+    assignees:
+      - markheydon
+    labels:
+      - type/chore
